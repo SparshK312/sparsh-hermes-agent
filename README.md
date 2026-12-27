@@ -4,6 +4,8 @@ I text it on Telegram like I'd text a person. It keeps my notes, reads my inbox 
 
 It's built on [Hermes Agent](https://github.com/NousResearch/hermes-agent), an open-source project that handles the Telegram chat, the scheduling and the tool calls. This repo is what I built on top: the morning brief, the inbox read, the follow-ups, the logging, and the parts that keep it running when nobody is watching.
 
+This is the public version of a private repo I've been building and using every day since June 2026 (261 commits so far). The history stays private because it's full of my own notes and health data.
+
 ```mermaid
 flowchart LR
   P[Phone<br/>Telegram] <--> G
