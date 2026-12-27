@@ -1,0 +1,9 @@
+[Unit]
+Description=Alert that %i failed
+Documentation=https://github.com/SparshK312/sparsh-hermes-agent
+# Templated, so each unit's OnFailure= reports on that unit (%i is its name).
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/hermes_watchdog.sh --alert-unit %i
+TimeoutStartSec=60

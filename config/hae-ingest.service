@@ -1,0 +1,34 @@
+# HAE ingest listener: receives the Health Auto Export app's posts from the phone.
+#
+# Install as root (see docs/HOSTING.md):
+#   cp hae-ingest.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now hae-ingest.service
+#
+# Settings are read from /home/hermes/.hermes/hae-ingest.env (chmod 600):
+#   HAE_INGEST_TOKEN=<random string>   required; the listener will not start without it
+#   HAE_INGEST_BIND=127.0.0.1          default: reachable from this machine only
+#   HAE_INGEST_PORT=8789               default
+#
+# The phone has to reach the listener, so pick one:
+#   - keep 127.0.0.1 and put a private proxy in front of it (for example `tailscale serve`), or
+#   - set HAE_INGEST_BIND to the server's address on a private network such as a tailnet.
+# Do not expose it on a public address: it is plain HTTP and carries health data.
+[Unit]
+Description=HAE ingest listener (phone health data)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=hermes
+Group=hermes
+EnvironmentFile=/home/hermes/.hermes/hae-ingest.env
+ExecStart=/usr/bin/python3 /home/hermes/.hermes/scripts/hae_ingest.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/hermes/.hermes/health
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+name: assistant-context
+version: 0.1.0
+description: "Continuity for the proactive assistant: records when the user last wrote (so the nudge budget knows whether they are replying) and gives the chat agent the follow-ups that have not been answered yet, plus the top open loops. Independent of chat-session resets."
+author: "Sparsh Kochhar"
+hooks:
+  - pre_gateway_dispatch
+  - pre_llm_call

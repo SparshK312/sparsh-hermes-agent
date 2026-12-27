@@ -1,0 +1,57 @@
+# Secrets — NEVER commit
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets/
+
+# Your own system prompt. config/SOUL.public.md is the example; deploy.sh ships
+# config/SOUL.md instead when it exists.
+config/SOUL.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+.venv-tests/
+env/
+.tox/
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Node / npm
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+.Spotlight-V100
+.Trashes
+
+# Logs + scratch
+*.log
+logs/
+tmp/
+scratch/
+
+# Local state
+state/
+*.sqlite
+*.db

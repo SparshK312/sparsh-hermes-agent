@@ -1,0 +1,31 @@
+# Hermes dashboard: a read-only web page with cost, job and health charts.
+# It opens state.db read-only and only reads the vault.
+#
+# Install as root (see docs/HOSTING.md):
+#   cp hermes-dashboard.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now hermes-dashboard.service
+#
+# It listens on 127.0.0.1 by default and has no login. To open it from another device, use an
+# SSH tunnel (ssh -L 8790:127.0.0.1:8790 user@server) or a private proxy such as
+# `tailscale serve`, or set DASHBOARD_BIND to a private-network address.
+# Do not expose it on a public address.
+[Unit]
+Description=Hermes dashboard (read-only)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=hermes
+Group=hermes
+Environment=HERMES_VAULT=/home/hermes/vault
+Environment=DASHBOARD_BIND=127.0.0.1
+Environment=DASHBOARD_PORT=8790
+ExecStart=/usr/bin/python3 /home/hermes/.hermes/scripts/dashboard/serve.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

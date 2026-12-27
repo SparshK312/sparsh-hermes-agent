@@ -1,0 +1,37 @@
+# Food lookup for the log-food skill (USDA FoodData Central).
+#
+# This is a snippet. Merge it into the `mcp_servers:` block of ~/.hermes/config.yaml on the
+# server; do not replace that file. See docs/HOSTING.md.
+#
+# Hermes passes the `env:` values as written. It does not expand ${VAR} and does not hand its
+# own environment to MCP servers, so the real key has to appear in the server's config.yaml.
+# Keep the placeholder here and never commit a real key.
+
+mcp_servers:
+
+  # Source: https://github.com/neonwatty/food-tracker-mcp
+  #
+  # Two things to know when installing it:
+  #   1. The package keeps its SQLite file next to its own code. A global install as root puts
+  #      that somewhere the `hermes` user cannot write, so install it for the user instead:
+  #        npm install --prefix ~/npm-local @neonwatty/food-tracker-mcp
+  #   2. Its dotenvx dependency prints a banner to stdout at startup, which breaks the stdio
+  #      protocol. DOTENV_CONFIG_QUIET turns the banner off.
+  food-tracker:
+    enabled: true
+    command: node
+    args:
+    - "/home/hermes/npm-local/node_modules/@neonwatty/food-tracker-mcp/dist/index.js"
+    env:
+      USDA_API_KEY: "<REPLACE_ON_VPS_WITH_REAL_USDA_KEY>"
+      DOTENV_CONFIG_QUIET: "true"
+    timeout: 60
+    connect_timeout: 20
+    supports_parallel_tool_calls: true
+    # Expose the lookup tool only. The server also has log_food, get_daily_log, get_summary,
+    # set_goals and delete_entry, which write to its own database. If the model can see them it
+    # will sometimes log a meal there and skip the vault, so they are left out here and the
+    # model never sees them.
+    tools:
+      include:
+      - search_food

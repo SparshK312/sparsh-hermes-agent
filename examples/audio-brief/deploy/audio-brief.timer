@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the spoken morning brief on weekdays
+
+[Timer]
+# Server local time. Set it with: timedatectl set-timezone America/New_York
+OnCalendar=Mon..Fri 07:00
+# If the server was down at 7:00, run once when it comes back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

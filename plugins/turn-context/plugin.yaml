@@ -1,0 +1,6 @@
+name: turn-context
+version: 0.1.0
+description: "Inject the current date + a recent-day map into every turn via pre_llm_call, so an entry is logged to the right day without the model having to run `date` first."
+author: "Sparsh Kochhar"
+hooks:
+  - pre_llm_call

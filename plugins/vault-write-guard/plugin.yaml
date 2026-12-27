@@ -1,0 +1,6 @@
+name: vault-write-guard
+version: 0.1.0
+description: "Protects the vault from agent mistakes. Blocks hand edits to health records (they must go through vault_log.py), and asks for approval before an edit that removes a lot from a dashboard or records an outside commitment such as a signed contract or an accepted quote. Reads, terminal and ordinary additions always pass. Fail-open."
+author: "Sparsh Kochhar"
+hooks:
+  - pre_tool_call

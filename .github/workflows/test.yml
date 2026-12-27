@@ -1,0 +1,109 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:  # manual trigger
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash  # GitHub runs this as `bash -eo pipefail`
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        # 3.11 is the oldest supported version; 3.13 is what a current server runs.
+        python-version: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test deps
+        run: pip install pytest pyyaml
+
+      - name: Run the test suite
+        run: pytest tests/ -v --tb=short
+
+      - name: Run the audio-brief example tests
+        run: pytest examples/audio-brief -v --tb=short
+
+      - name: Run the standalone suites
+        # These files are plain scripts: exit 0 means every check passed.
+        # Every suite runs even if an earlier one fails, and any failure fails the step.
+        run: |
+          failed=()
+          for t in \
+            scripts/fitness/test_exercise_playbook.py \
+            scripts/fitness/test_health_cards.py \
+            scripts/hae/test_wearable_invariants.py \
+            scripts/vault/test_log_append.py \
+            plugins/vault-write-guard/test_decide.py
+          do
+            echo "== $t"
+            if python3 "$t" > suite.log 2>&1; then
+              tail -n 2 suite.log
+            else
+              cat suite.log
+              failed+=("$t")
+            fi
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "FAILED: ${failed[*]}"
+            exit 1
+          fi
+
+      - name: Check shell script syntax
+        run: |
+          for f in scripts/*.sh scripts/*/*.sh; do
+            bash -n "$f"
+          done
+
+      - name: Check that the image-routing patch applies and reverts
+        run: |
+          export HERMES_IMAGE_ROUTING="$RUNNER_TEMP/image_routing.py"
+          PATCHER=scripts/patch/image_routing_patch.py
+          # Compares the whole state word: "unpatched" also contains "patched".
+          expect_state() {
+            local got
+            got="$(python3 "$PATCHER" --check | sed -n 's/^state: *//p')"
+            [ "$got" = "$1" ] || { echo "expected state '$1', got '$got'"; exit 1; }
+          }
+
+          # Shape 1: the placeholder prompt is assigned to base_text.
+          cat > "$HERMES_IMAGE_ROUTING" <<'EOF'
+          def build_native_content_parts(image_paths, user_text):
+              text = (user_text or "").strip()
+              if image_paths:
+                  base_text = text or "What do you see in this image?"
+                  return base_text
+          EOF
+          cp "$HERMES_IMAGE_ROUTING" "$HERMES_IMAGE_ROUTING.orig"
+          expect_state unpatched
+          python3 "$PATCHER"
+          expect_state patched
+          python3 "$PATCHER" --revert
+          expect_state unpatched
+          cmp "$HERMES_IMAGE_ROUTING" "$HERMES_IMAGE_ROUTING.orig"
+
+          # Shape 2: the placeholder prompt is built into combined_text.
+          printf '%s\n' 'def build_native_content_parts(text, attached):' \
+            "    combined_text = f\"{text or 'What do you see in this image?'}\\n\\n\" + \"\\n\".join(h for _, h in attached)" \
+            '    return combined_text' > "$HERMES_IMAGE_ROUTING"
+          cp "$HERMES_IMAGE_ROUTING" "$HERMES_IMAGE_ROUTING.orig"
+          expect_state unpatched
+          python3 "$PATCHER"
+          expect_state patched
+          python3 -c "import os, runpy; ns = runpy.run_path(os.environ['HERMES_IMAGE_ROUTING']); assert ns['build_native_content_parts']('', [(0, '[img]')]) == '\n\n[img]'"
+          python3 "$PATCHER" --revert
+          cmp "$HERMES_IMAGE_ROUTING" "$HERMES_IMAGE_ROUTING.orig"

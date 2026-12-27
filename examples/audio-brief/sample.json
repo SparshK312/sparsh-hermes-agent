@@ -1,0 +1,64 @@
+{
+  "emails": [
+    {
+      "from": "Priya Nair <priya@example.com>",
+      "subject": "Design review moved",
+      "hours_ago": 0.4,
+      "body": "Morning! The design review is now 2:30 PM instead of 11. Could you send me the updated latency numbers before noon so I can add them to the deck?"
+    },
+    {
+      "from": "Marcus Webb <marcus@example.com>",
+      "subject": "Re: On-call swap",
+      "hours_ago": 0.9,
+      "body": "Happy to take your Thursday shift if you can cover my Sunday. Let me know by end of day, I need to update the rota."
+    },
+    {
+      "from": "Facilities <facilities@example.com>",
+      "subject": "Elevator maintenance",
+      "hours_ago": 14,
+      "body": "The north elevators will be out of service on Wednesday between 8 AM and noon. Please use the south lobby."
+    },
+    {
+      "from": "Alerts <alerts@example.com>",
+      "subject": "[RESOLVED] Elevated error rate on checkout",
+      "hours_ago": 4,
+      "body": "Started 02:51, resolved 03:17. Peak error rate 4.2 percent. Cause: a bad config push, rolled back automatically. A follow-up review is scheduled."
+    },
+    {
+      "from": "Lena Ortiz <lena@example.com>",
+      "subject": "Lunch next week?",
+      "hours_ago": 11,
+      "body": "I'm in town Tuesday and Wednesday. Want to grab lunch? Either day works for me."
+    },
+    {
+      "from": "Systems Weekly <news@example.com>",
+      "subject": "Five ways to shrink a container image",
+      "hours_ago": 2,
+      "body": "This week: smaller base images, layer caching, and a reader question about build secrets."
+    }
+  ],
+  "news": [
+    {
+      "source": "Example City News",
+      "items": [
+        {
+          "title": "Harbour bridge closes for repairs until Friday",
+          "summary": "The city says drivers should expect delays of up to twenty minutes on the ring road. Buses are not affected."
+        },
+        {
+          "title": "Central library extends its opening hours",
+          "summary": "From next month the library stays open until ten on weeknights."
+        }
+      ]
+    },
+    {
+      "source": "Example Tech Weekly",
+      "items": [
+        {
+          "title": "Open mapping project releases version 4",
+          "summary": "The new version works offline and cuts download sizes by about half, according to its maintainers."
+        }
+      ]
+    }
+  ]
+}
